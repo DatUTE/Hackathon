@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Tích Tử Vi Công Việc</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cosmic-black: #0a0a0f;
+            --deep-purple: #1a0b2e;
+            --mystical-purple: #3d2478;
+            --star-gold: #ffd700;
+            --moonlight: #e8d5ff;
+            --nebula-pink: #ff6ec7;
+            --space-blue: #4a90e2;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--deep-purple) 50%, var(--mystical-purple) 100%);
+            min-height: 100vh;
+            color: var(--moonlight);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent);
+            background-size: 200% 200%;
+            animation: twinkle 8s ease-in-out infinite;
+            pointer-events: none;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--star-gold), var(--moonlight), var(--nebula-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--moonlight);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+            opacity: 0.8;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .nav-tab {
+            padding: 12px 30px;
+            background: rgba(61, 36, 120, 0.4);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            color: var(--moonlight);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--star-gold), var(--nebula-pink));
+            color: var(--cosmic-black);
+            border-color: var(--star-gold);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .input-section {
+            background: rgba(26, 11, 46, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 10px 50px rgba(255, 110, 199, 0.2);
+        }
+
+        .person-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .person-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .person-card {
+            background: rgba(61, 36, 120, 0.4);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .person-card h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--star-gold);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--moonlight);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(10, 10, 15, 0.6);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 8px;
+            color: var(--moonlight);
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--star-gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        input::placeholder {
+            color: rgba(232, 213, 255, 0.4);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--star-gold), var(--nebula-pink));
+            border: none;
+            border-radius: 12px;
+            color: var(--cosmic-black);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 35px rgba(255, 215, 0, 0.6);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: var(--star-gold);
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 215, 0, 0.2);
+            border-top: 4px solid var(--star-gold);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-section {
+            background: rgba(26, 11, 46, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 10px 50px rgba(255, 110, 199, 0.2);
+        }
+
+        .score-display {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 110, 199, 0.1));
+            border-radius: 15px;
+            border: 2px solid var(--star-gold);
+        }
+
+        .score-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--star-gold), var(--nebula-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .score-label {
+            font-size: 1.5rem;
+            color: var(--moonlight);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .score-description {
+            font-size: 1rem;
+            color: var(--moonlight);
+            opacity: 0.8;
+            line-height: 1.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1024px) {
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .person-analysis {
+            background: rgba(61, 36, 120, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .person-analysis h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--star-gold);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .planet-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(232, 213, 255, 0.1);
+        }
+
+        .planet-name {
+            color: var(--moonlight);
+            opacity: 0.8;
+        }
+
+        .planet-sign {
+            color: var(--star-gold);
+            font-weight: 700;
+        }
+
+        .compatibility-section {
+            background: rgba(61, 36, 120, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .compatibility-section h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--nebula-pink);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .compatibility-section p {
+            line-height: 1.8;
+            color: var(--moonlight);
+            opacity: 0.9;
+        }
+
+        .advice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .advice-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .advice-card {
+            background: rgba(61, 36, 120, 0.4);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .advice-card h4 {
+            color: var(--star-gold);
+            margin-bottom: 10px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .advice-card p {
+            color: var(--moonlight);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .export-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 30px;
+            background: rgba(74, 144, 226, 0.3);
+            border: 2px solid var(--space-blue);
+            border-radius: 10px;
+            color: var(--moonlight);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: rgba(74, 144, 226, 0.5);
+            box-shadow: 0 5px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .error-message {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff4444;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #ffcccc;
+        }
+
+        /* Database View Styles */
+        .database-section {
+            background: rgba(26, 11, 46, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 10px 50px rgba(255, 110, 199, 0.2);
+        }
+
+        .database-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .database-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--star-gold);
+        }
+
+        .clear-db-btn {
+            padding: 12px 24px;
+            background: rgba(255, 68, 68, 0.3);
+            border: 2px solid #ff4444;
+            border-radius: 8px;
+            color: var(--moonlight);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-db-btn:hover {
+            background: rgba(255, 68, 68, 0.5);
+        }
+
+        .database-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .database-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: rgba(61, 36, 120, 0.4);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--star-gold);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--moonlight);
+            opacity: 0.8;
+        }
+
+        .records-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .record-card {
+            background: rgba(61, 36, 120, 0.3);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .record-id {
+            font-size: 1.2rem;
+            color: var(--star-gold);
+            font-weight: 700;
+        }
+
+        .record-date {
+            font-size: 0.9rem;
+            color: var(--moonlight);
+            opacity: 0.7;
+        }
+
+        .record-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--nebula-pink);
+        }
+
+        .record-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .record-person {
+            font-size: 0.9rem;
+            color: var(--moonlight);
+        }
+
+        .record-person strong {
+            color: var(--star-gold);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--moonlight);
+            opacity: 0.6;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .detailed-scores {
+            background: rgba(61, 36, 120, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .detailed-scores h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--nebula-pink);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .scores-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(26, 11, 46, 0.5);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        .score-item-label {
+            color: var(--moonlight);
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .score-item-value {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-number-small {
+            color: var(--star-gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .score-bar {
+            width: 60px;
+            height: 6px;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--star-gold), var(--nebula-pink));
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Helper function to get score description
+        function getScoreDescription(score) {
+            if (score >= 85) {
+                return {
+                    label: 'Rất hợp (Soulmates)',
+                    description: '"Tâm đầu ý hợp". Hai bạn có cùng tư duy, tốc độ và mục tiêu. Làm việc chung cực kỳ ăn ý, ít khi phải giải thích nhiều.'
+                };
+            } else if (score >= 70) {
+                return {
+                    label: 'Hợp (Great Match)',
+                    description: 'Phối hợp nhịp nhàng. Dù có vài điểm khác biệt nhưng cả hai đều biết cách bù đắp cho nhau. Đây là mức điểm lý tưởng cho một team làm việc lâu dài.'
+                };
+            } else if (score >= 50) {
+                return {
+                    label: 'Vừa vừa (Neutral)',
+                    description: 'Cần thời gian để "khớp" nhau. Có những điểm chung nhưng cũng có nhiều quan điểm trái ngược. Hiệu quả phụ thuộc vào việc cả hai có chịu lắng nghe hay không.'
+                };
+            } else if (score >= 30) {
+                return {
+                    label: 'Cần nỗ lực (Challenging)',
+                    description: 'Thường xuyên xảy ra hiểu lầm hoặc lệch nhịp. Một người muốn tiến thì người kia muốn dừng. Cần có quy trình và nội quy rất rõ ràng để tránh va chạm.'
+                };
+            } else {
+                return {
+                    label: 'Không hợp (Conflict)',
+                    description: '"Khắc khẩu" hoặc đối chọi về tư tưởng. Rất khó để làm việc trực tiếp nếu không có một người trung gian điều phối.'
+                };
+            }
+        }
+
+        // Database helper functions
+        const DB_KEY = 'astrology_database';
+
+        function saveToDatabase(data) {
+            const db = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
+            const record = {
+                id: db.length + 1,
+                timestamp: new Date().toISOString(),
+                ...data
+            };
+            db.push(record);
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+            return record;
+        }
+
+        function getDatabase() {
+            return JSON.parse(localStorage.getItem(DB_KEY) || '[]');
+        }
+
+        function clearDatabase() {
+            localStorage.removeItem(DB_KEY);
+        }
+
+        // Format ô giờ: HH:MM — nhập "18" → "18:", nhập tiếp "30" → "18:30"
+        function formatTimeInput(value) {
+            const digits = value.replace(/\D/g, '').slice(0, 4);
+            if (digits.length < 2) return digits;
+            if (digits.length === 2) return digits + ':';
+            return digits.slice(0, 2) + ':' + digits.slice(2, 4);
+        }
+
+        // Format ô ngày: DD/MM/YYYY — nhập "14" → "14/", "1402" → "14/02/", nhập tiếp năm → "14/02/YYYY"
+        function formatDateInput(value) {
+            const digits = value.replace(/\D/g, '').slice(0, 8);
+            if (digits.length < 2) return digits;
+            if (digits.length === 2) return digits + '/';
+            if (digits.length < 4) return digits.slice(0, 2) + '/' + digits.slice(2);
+            if (digits.length === 4) return digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/';
+            return digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4, 8);
+        }
+
+        function AstrologyApp() {
+            const [activeTab, setActiveTab] = useState('analyze');
+            const [person1, setPerson1] = useState({
+                name: '',
+                birthTime: '',
+                birthDate: '',
+                birthPlace: ''
+            });
+
+            const [person2, setPerson2] = useState({
+                name: '',
+                birthTime: '',
+                birthDate: '',
+                birthPlace: ''
+            });
+
+            const [loading, setLoading] = useState(false);
+            const [results, setResults] = useState(null);
+            const [error, setError] = useState(null);
+            const [database, setDatabase] = useState([]);
+
+            useEffect(() => {
+                setDatabase(getDatabase());
+            }, [activeTab]);
+
+            const handleAnalyze = async () => {
+                if (!person1.name || !person1.birthTime || !person1.birthDate || !person1.birthPlace ||
+                    !person2.name || !person2.birthTime || !person2.birthDate || !person2.birthPlace) {
+                    alert('Vui lòng điền đầy đủ thông tin cho cả hai người!');
+                    return;
+                }
+
+                setLoading(true);
+                setError(null);
+
+                try {
+                    // Gọi backend (server.js) — backend sẽ build prompt và gọi ChatGPT, parse JSON rồi trả về
+                    const apiBase = window.location.origin;
+                    const response = await fetch(`${apiBase}/api/analyze`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ person1, person2 })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.error || 'API call failed');
+                    }
+
+                    const analysisResults = data.results;
+
+                    // Nếu backend trả detailedScores thì tính score từ trung bình 10 tiêu chí; không thì dùng score có sẵn
+                    if (analysisResults.detailedScores) {
+                        const scores = Object.values(analysisResults.detailedScores);
+                        const avg = scores.reduce((sum, val) => sum + val, 0) / scores.length;
+                        analysisResults.score = Math.round(avg * 10); // 0-10 → 0-100
+                    } else {
+                        analysisResults.score = analysisResults.score != null ? analysisResults.score : 0;
+                    }
+
+                    saveToDatabase({
+                        person1,
+                        person2,
+                        results: analysisResults
+                    });
+
+                    setResults(analysisResults);
+                } catch (err) {
+                    console.error('Error:', err);
+                    setError(err.message || 'Có lỗi xảy ra khi phân tích. Vui lòng thử lại!');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const exportToExcel = () => {
+                if (!results) return;
+
+                const wb = XLSX.utils.book_new();
+                
+                // Sheet 1: Input Data
+                const inputData = [
+                    ['Record', 'Danh Xưng', 'Giờ Sinh', 'Ngày Sinh', 'Nơi Sinh'],
+                    [1, person1.name, person1.birthTime, person1.birthDate, person1.birthPlace],
+                    [2, person2.name, person2.birthTime, person2.birthDate, person2.birthPlace]
+                ];
+                const ws1 = XLSX.utils.aoa_to_sheet(inputData);
+                XLSX.utils.book_append_sheet(wb, ws1, 'DB Input');
+
+                // Sheet 2: Output Data
+                const scoreInfo = getScoreDescription(results.score);
+                const outputData = [
+                    ['Số thứ tự', 'Điểm Tổng', 'Điểm chi tiết theo 10 tiêu chí', '', '', '', '', '', '', '', '', '', 
+                     'Phân tích chi tiết của ' + person1.name, '', '', '', '', '', '', '', 
+                     'Phân tích chi tiết của ' + person2.name, '', '', '', '', '', '', '', 
+                     'Hòa Hợp', '', '', 'Khuyết điểm', 'Lời khuyên 1', '', 'Lời khuyên 2', '', 'Lời khuyên 3', ''],
+                    ['Record (DB Input 1 và 2)', 'Trung bình (0-100)', 
+                     'Giao tiếp rõ ràng', 'Lắng nghe tích cực', 'Tinh thần hợp tác', 'Phân chia nhiệm vụ', 'Giải quyết xung đột',
+                     'Tin tưởng lẫn nhau', 'Tôn trọng đồng cảm', 'Tính linh hoạt', 'Trách nhiệm chung', 'Hiệu suất tổng thể',
+                     'Mặt trời', 'Mặt trăng', 'Cung mọc', 'Sao Thủy', 'Sao Kim', 'Sao Hỏa', 'Sao Mộc', 'Sao Thổ',
+                     'Mặt trời', 'Mặt trăng', 'Cung mọc', 'Sao Thủy', 'Sao Kim', 'Sao Hỏa', 'Sao Mộc', 'Sao Thổ',
+                     'Sự hòa hợp về Tầm nhìn', 'Sự hòa hợp về Cách làm việc', 'Sự hòa hợp về Giao tiếp', 'Điểm cần lưu ý', 'Tiêu đề', 'Nội dung', 'Tiêu đề', 'Nội dung', 'Tiêu đề', 'Nội dung'],
+                    [1, `${results.score}/100 - ${scoreInfo.label}`,
+                     results.detailedScores?.communication || 0,
+                     results.detailedScores?.activeListening || 0,
+                     results.detailedScores?.collaboration || 0,
+                     results.detailedScores?.taskDivision || 0,
+                     results.detailedScores?.conflictResolution || 0,
+                     results.detailedScores?.trust || 0,
+                     results.detailedScores?.respectEmpathy || 0,
+                     results.detailedScores?.flexibility || 0,
+                     results.detailedScores?.sharedResponsibility || 0,
+                     results.detailedScores?.overallPerformance || 0,
+                     results.person1.sun, results.person1.moon, results.person1.rising, results.person1.mercury, 
+                     results.person1.venus, results.person1.mars, results.person1.jupiter, results.person1.saturn,
+                     results.person2.sun, results.person2.moon, results.person2.rising, results.person2.mercury,
+                     results.person2.venus, results.person2.mars, results.person2.jupiter, results.person2.saturn,
+                     results.compatibility.vision, results.compatibility.workStyle, results.compatibility.communication, results.compatibility.conflicts,
+                     ...(results.advice || []).slice(0,3).flatMap(a => [a.title, a.content]),
+                     ...Array(Math.max(0, 3 - (results.advice || []).length) * 2).fill('')]
+                ];
+                const ws2 = XLSX.utils.aoa_to_sheet(outputData);
+                XLSX.utils.book_append_sheet(wb, ws2, 'DB Output');
+
+                // Export
+                XLSX.writeFile(wb, `Ket_Qua_Astrology_${new Date().toISOString().split('T')[0]}.xlsx`);
+            };
+
+            const exportDatabaseToExcel = () => {
+                const db = getDatabase();
+                if (db.length === 0) {
+                    alert('Chưa có dữ liệu trong database!');
+                    return;
+                }
+
+                const wb = XLSX.utils.book_new();
+                
+                // Create data for all records
+                const allData = [
+                    ['ID', 'Timestamp', 'Person 1 - Tên', 'Person 1 - Giờ sinh', 'Person 1 - Ngày sinh', 'Person 1 - Nơi sinh', 
+                     'Person 2 - Tên', 'Person 2 - Giờ sinh', 'Person 2 - Ngày sinh', 'Person 2 - Nơi sinh', 'Score', 'Score Level', 'Giao tiếp', 'Lời khuyên']
+                ];
+
+                db.forEach(record => {
+                    const scoreInfo = getScoreDescription(record.results.score);
+                    allData.push([
+                        record.id,
+                        new Date(record.timestamp).toLocaleString('vi-VN'),
+                        record.person1.name,
+                        record.person1.birthTime,
+                        record.person1.birthDate,
+                        record.person1.birthPlace,
+                        record.person2.name,
+                        record.person2.birthTime,
+                        record.person2.birthDate,
+                        record.person2.birthPlace,
+                        record.results.score,
+                        scoreInfo.label,
+                        (record.results.compatibility && record.results.compatibility.communication) || '',
+                        Array.isArray(record.results.advice) ? record.results.advice.map(a => a.title).join(', ') : ''
+                    ]);
+                });
+
+                const ws = XLSX.utils.aoa_to_sheet(allData);
+                XLSX.utils.book_append_sheet(wb, ws, 'Database');
+
+                XLSX.writeFile(wb, `Astrology_Database_${new Date().toISOString().split('T')[0]}.xlsx`);
+            };
+
+            const handleClearDatabase = () => {
+                if (window.confirm('Bạn có chắc muốn xóa toàn bộ database? Hành động này không thể hoàn tác!')) {
+                    clearDatabase();
+                    setDatabase([]);
+                    alert('Đã xóa toàn bộ database!');
+                }
+            };
+
+            // Calculate database statistics
+            const dbStats = {
+                total: database.length,
+                avgScore: database.length > 0 
+                    ? Math.round(database.reduce((sum, r) => sum + r.results.score, 0) / database.length)
+                    : 0,
+                highestScore: database.length > 0
+                    ? Math.max(...database.map(r => r.results.score))
+                    : 0
+            };
+
+            return (
+                <div className="container">
+                    <h1>✨ Tử Vi Công Việc ✨</h1>
+                    <p className="subtitle">Phân tích mức độ hòa hợp khi làm việc dựa trên bản đồ sao</p>
+
+                    <div className="nav-tabs">
+                        <button 
+                            className={`nav-tab ${activeTab === 'analyze' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('analyze')}
+                        >
+                            🔮 Phân tích mới
+                        </button>
+                        <button 
+                            className={`nav-tab ${activeTab === 'database' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('database')}
+                        >
+                            💾 Xem Database ({database.length})
+                        </button>
+                    </div>
+
+                    {activeTab === 'analyze' ? (
+                        <>
+                            <div className="input-section">
+                                <div className="person-inputs">
+                                    <div className="person-card">
+                                        <h3>👤 Người thứ nhất</h3>
+                                        <div className="input-group">
+                                            <label>Danh xưng / Tên</label>
+                                            <input
+                                                type="text"
+                                                placeholder="Ví dụ: Bạn hoặc Nguyễn Văn A"
+                                                value={person1.name}
+                                                onChange={(e) => setPerson1({...person1, name: e.target.value})}
+                                            />
+                                        </div>
+                                        <div className="input-row">
+                                            <div className="input-group">
+                                                <label>Giờ sinh</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="HH:MM"
+                                                    value={person1.birthTime}
+                                                    maxLength={5}
+                                                    onChange={(e) => setPerson1({...person1, birthTime: formatTimeInput(e.target.value)})}
+                                                />
+                                            </div>
+                                            <div className="input-group">
+                                                <label>Ngày sinh</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="DD/MM/YYYY"
+                                                    value={person1.birthDate}
+                                                    maxLength={10}
+                                                    onChange={(e) => setPerson1({...person1, birthDate: formatDateInput(e.target.value)})}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="input-group">
+                                            <label>Nơi sinh</label>
+                                            <input
+                                                type="text"
+                                                placeholder="Ví dụ: TP Hồ Chí Minh"
+                                                value={person1.birthPlace}
+                                                onChange={(e) => setPerson1({...person1, birthPlace: e.target.value})}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="person-card">
+                                        <h3>👥 Người thứ hai</h3>
+                                        <div className="input-group">
+                                            <label>Danh xưng / Tên</label>
+                                            <input
+                                                type="text"
+                                                placeholder="Ví dụ: Đồng nghiệp hoặc Trần Thị B"
+                                                value={person2.name}
+                                                onChange={(e) => setPerson2({...person2, name: e.target.value})}
+                                            />
+                                        </div>
+                                        <div className="input-row">
+                                            <div className="input-group">
+                                                <label>Giờ sinh</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="HH:MM"
+                                                    value={person2.birthTime}
+                                                    maxLength={5}
+                                                    onChange={(e) => setPerson2({...person2, birthTime: formatTimeInput(e.target.value)})}
+                                                />
+                                            </div>
+                                            <div className="input-group">
+                                                <label>Ngày sinh</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="DD/MM/YYYY"
+                                                    value={person2.birthDate}
+                                                    maxLength={10}
+                                                    onChange={(e) => setPerson2({...person2, birthDate: formatDateInput(e.target.value)})}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="input-group">
+                                            <label>Nơi sinh</label>
+                                            <input
+                                                type="text"
+                                                placeholder="Ví dụ: Quảng Ngãi"
+                                                value={person2.birthPlace}
+                                                onChange={(e) => setPerson2({...person2, birthPlace: e.target.value})}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button 
+                                    className="analyze-btn"
+                                    onClick={handleAnalyze}
+                                    disabled={loading}
+                                >
+                                    {loading ? 'Đang phân tích...' : '🔮 Phân tích ngay'}
+                                </button>
+                            </div>
+
+                            {loading && (
+                                <div className="loading">
+                                    <div className="spinner"></div>
+                                    <p>Đang vẽ bản đồ sao và phân tích...</p>
+                                </div>
+                            )}
+
+                            {error && (
+                                <div className="error-message">
+                                    <h3>❌ Lỗi</h3>
+                                    <p>{error}</p>
+                                </div>
+                            )}
+
+                            {results && !loading && (
+                                <div className="results-section">
+                                    <div className="score-display">
+                                        <div className="score-number">{results.score}</div>
+                                        <div className="score-label">{getScoreDescription(results.score).label}</div>
+                                        <div className="score-description">{getScoreDescription(results.score).description}</div>
+                                    </div>
+
+                                    {results.detailedScores && (
+                                        <div className="detailed-scores">
+                                            <h3>📊 Điểm chi tiết theo 10 tiêu chí</h3>
+                                            <div className="scores-grid">
+                                                <div className="score-item">
+                                                    <span className="score-item-label">💬 Giao tiếp rõ ràng</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.communication}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.communication * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">👂 Lắng nghe tích cực</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.activeListening}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.activeListening * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">🤝 Tinh thần hợp tác</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.collaboration}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.collaboration * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">📋 Phân chia nhiệm vụ</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.taskDivision}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.taskDivision * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">⚖️ Giải quyết xung đột</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.conflictResolution}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.conflictResolution * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">🔒 Tin tưởng lẫn nhau</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.trust}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.trust * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">💝 Tôn trọng đồng cảm</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.respectEmpathy}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.respectEmpathy * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">🔄 Tính linh hoạt</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.flexibility}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.flexibility * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">✅ Trách nhiệm chung</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.sharedResponsibility}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.sharedResponsibility * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="score-item">
+                                                    <span className="score-item-label">🎯 Hiệu suất tổng thể</span>
+                                                    <div className="score-item-value">
+                                                        <span className="score-number-small">{results.detailedScores.overallPerformance}/10</span>
+                                                        <div className="score-bar">
+                                                            <div className="score-bar-fill" style={{width: `${results.detailedScores.overallPerformance * 10}%`}}></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <div className="analysis-grid">
+                                        <div className="person-analysis">
+                                            <h3>🌟 {person1.name}</h3>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☉ Mặt trời</span>
+                                                <span className="planet-sign">{results.person1.sun}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☽ Mặt trăng</span>
+                                                <span className="planet-sign">{results.person1.moon}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">↗ Cung mọc</span>
+                                                <span className="planet-sign">{results.person1.rising}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☿ Sao Thủy</span>
+                                                <span className="planet-sign">{results.person1.mercury}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♀ Sao Kim</span>
+                                                <span className="planet-sign">{results.person1.venus}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♂ Sao Hỏa</span>
+                                                <span className="planet-sign">{results.person1.mars}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♃ Sao Mộc</span>
+                                                <span className="planet-sign">{results.person1.jupiter}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♄ Sao Thổ</span>
+                                                <span className="planet-sign">{results.person1.saturn}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="person-analysis">
+                                            <h3>🌟 {person2.name}</h3>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☉ Mặt trời</span>
+                                                <span className="planet-sign">{results.person2.sun}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☽ Mặt trăng</span>
+                                                <span className="planet-sign">{results.person2.moon}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">↗ Cung mọc</span>
+                                                <span className="planet-sign">{results.person2.rising}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☿ Sao Thủy</span>
+                                                <span className="planet-sign">{results.person2.mercury}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♀ Sao Kim</span>
+                                                <span className="planet-sign">{results.person2.venus}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♂ Sao Hỏa</span>
+                                                <span className="planet-sign">{results.person2.mars}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♃ Sao Mộc</span>
+                                                <span className="planet-sign">{results.person2.jupiter}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♄ Sao Thổ</span>
+                                                <span className="planet-sign">{results.person2.saturn}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="compatibility-section">
+                                        <h3>💫 Sự hòa hợp về Tầm nhìn</h3>
+                                        <p>{results.compatibility.vision}</p>
+                                    </div>
+
+                                    <div className="compatibility-section">
+                                        <h3>🤝 Sự hòa hợp về Cách làm việc</h3>
+                                        <p>{results.compatibility.workStyle}</p>
+                                    </div>
+
+                                    <div className="compatibility-section">
+                                        <h3>💬 Sự hòa hợp về Giao tiếp</h3>
+                                        <p>{results.compatibility.communication}</p>
+                                    </div>
+
+                                    <div className="compatibility-section">
+                                        <h3>⚠️ Khuyết điểm / Điểm cần lưu ý</h3>
+                                        <p>{results.compatibility.conflicts}</p>
+                                    </div>
+
+                                    <div className="advice-grid">
+                                        {(Array.isArray(results.advice) ? results.advice : []).slice(0, 3).map((item, idx) => {
+                                            const icons = ['💡', '🎯', '🔑'];
+                                            return (
+                                                <div className="advice-card" key={idx}>
+                                                    <h4>{icons[idx]} {item.title}</h4>
+                                                    <p>{item.content}</p>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+
+                                    <button className="export-btn" onClick={exportToExcel}>
+                                        📊 Xuất kết quả ra Excel
+                                    </button>
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div className="database-section">
+                            <div className="database-header">
+                                <h2>💾 Database Lưu Trữ</h2>
+                                {database.length > 0 && (
+                                    <div style={{display: 'flex', gap: '10px'}}>
+                                        <button className="export-btn" onClick={exportDatabaseToExcel} style={{marginTop: 0, width: 'auto', padding: '12px 24px'}}>
+                                            📊 Xuất Database
+                                        </button>
+                                        <button className="clear-db-btn" onClick={handleClearDatabase}>
+                                            🗑️ Xóa Database
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+
+                            {database.length > 0 ? (
+                                <>
+                                    <div className="database-stats">
+                                        <div className="stat-card">
+                                            <div className="stat-number">{dbStats.total}</div>
+                                            <div className="stat-label">Tổng số phân tích</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-number">{dbStats.avgScore}</div>
+                                            <div className="stat-label">Điểm trung bình</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-number">{dbStats.highestScore}</div>
+                                            <div className="stat-label">Điểm cao nhất</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="records-list">
+                                        {database.slice().reverse().map(record => {
+                                            const scoreInfo = getScoreDescription(record.results.score);
+                                            return (
+                                                <div key={record.id} className="record-card">
+                                                    <div className="record-header">
+                                                        <div>
+                                                            <div className="record-id">Phân tích #{record.id}</div>
+                                                            <div className="record-date">
+                                                                {new Date(record.timestamp).toLocaleString('vi-VN')}
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <div className="record-score">{record.results.score}/100</div>
+                                                            <div className="stat-label">{scoreInfo.label}</div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="record-details">
+                                                        <div className="record-person">
+                                                            <strong>{record.person1.name}:</strong><br/>
+                                                            {record.person1.birthTime} - {record.person1.birthDate}<br/>
+                                                            {record.person1.birthPlace}
+                                                        </div>
+                                                        <div className="record-person">
+                                                            <strong>{record.person2.name}:</strong><br/>
+                                                            {record.person2.birthTime} - {record.person2.birthDate}<br/>
+                                                            {record.person2.birthPlace}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="empty-state">
+                                    <div className="empty-state-icon">📭</div>
+                                    <h3>Chưa có dữ liệu</h3>
+                                    <p>Hãy thực hiện phân tích đầu tiên để bắt đầu lưu trữ dữ liệu!</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<AstrologyApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>

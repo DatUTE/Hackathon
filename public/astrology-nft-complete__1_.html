@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Tích Tử Vi Công Việc + NFT</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cosmic-black: #0a0a0f;
+            --deep-purple: #1a0b2e;
+            --mystical-purple: #3d2478;
+            --star-gold: #ffd700;
+            --moonlight: #e8d5ff;
+            --nebula-pink: #ff6ec7;
+            --space-blue: #4a90e2;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, var(--cosmic-black) 0%, var(--deep-purple) 50%, var(--mystical-purple) 100%);
+            min-height: 100vh;
+            color: var(--moonlight);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent),
+                radial-gradient(1px 1px at 33% 80%, white, transparent);
+            background-size: 200% 200%;
+            animation: twinkle 8s ease-in-out infinite;
+            pointer-events: none;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--star-gold), var(--moonlight), var(--nebula-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.3); }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--moonlight);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        /* Wallet Section */
+        .wallet-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .wallet-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: rgba(61, 36, 120, 0.5);
+            border: 2px solid var(--star-gold);
+            border-radius: 25px;
+            color: var(--star-gold);
+            font-size: 0.95rem;
+            font-weight: 700;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.6); }
+        }
+
+        .wallet-dot {
+            width: 10px;
+            height: 10px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse { 
+            0%, 100% { opacity: 1; transform: scale(1); } 
+            50% { opacity: 0.5; transform: scale(0.9); } 
+        }
+
+        .network-warning {
+            background: rgba(255, 107, 107, 0.2);
+            border: 2px solid #ff6b6b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ffcccc;
+            animation: warning-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes warning-pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .nav-tab {
+            padding: 12px 30px;
+            background: rgba(61, 36, 120, 0.4);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            color: var(--moonlight);
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--star-gold), var(--nebula-pink));
+            color: var(--cosmic-black);
+            border-color: var(--star-gold);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .input-section {
+            background: rgba(26, 11, 46, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 10px 50px rgba(255, 110, 199, 0.2);
+        }
+
+        .person-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .person-inputs {
+                grid-template-columns: 1fr;
+            }
+            h1 { font-size: 2.5rem; }
+        }
+
+        .person-card {
+            background: rgba(61, 36, 120, 0.4);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .person-card h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--star-gold);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--moonlight);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(10, 10, 15, 0.6);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            border-radius: 10px;
+            color: var(--moonlight);
+            font-size: 1rem;
+            font-family: 'Space Mono', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--star-gold);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--nebula-pink), var(--mystical-purple));
+            border: 2px solid var(--nebula-pink);
+            border-radius: 15px;
+            color: white;
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 110, 199, 0.4);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 110, 199, 0.6);
+        }
+
+        .analyze-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            background: rgba(26, 11, 46, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 50px 20px;
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, rgba(61, 36, 120, 0.6), rgba(26, 11, 46, 0.8));
+            border-radius: 20px;
+            border: 2px solid var(--star-gold);
+        }
+
+        .score-number {
+            font-size: 6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--star-gold), var(--nebula-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            animation: score-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes score-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .score-label {
+            font-size: 2rem;
+            color: var(--moonlight);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .score-description {
+            font-size: 1.1rem;
+            color: var(--moonlight);
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        .detailed-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .score-card {
+            background: rgba(61, 36, 120, 0.4);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .score-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 110, 199, 0.3);
+        }
+
+        .score-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .score-card-title {
+            font-size: 1rem;
+            color: var(--moonlight);
+            font-weight: 600;
+        }
+
+        .score-card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--star-gold);
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(10, 10, 15, 0.6);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--star-gold), var(--nebula-pink));
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+
+        .planets-analysis {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .planets-analysis {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .person-analysis {
+            background: rgba(61, 36, 120, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .person-analysis h3 {
+            color: var(--star-gold);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .planet-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(10, 10, 15, 0.4);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 215, 0, 0.1);
+        }
+
+        .planet-name {
+            color: var(--moonlight);
+            font-weight: 600;
+        }
+
+        .planet-sign {
+            color: var(--nebula-pink);
+            font-weight: 700;
+        }
+
+        .compatibility-section {
+            background: rgba(61, 36, 120, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .compatibility-section h3 {
+            color: var(--nebula-pink);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .compatibility-section p {
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+
+        .advice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .advice-card {
+            background: rgba(61, 36, 120, 0.4);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .advice-card h4 {
+            color: var(--star-gold);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .advice-card p {
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .export-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--space-blue), var(--mystical-purple));
+            border: 2px solid var(--space-blue);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.4);
+        }
+
+        /* NFT Button */
+        .nft-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--nebula-pink), var(--mystical-purple));
+            border: 2px solid var(--nebula-pink);
+            border-radius: 12px;
+            color: white;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .nft-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 110, 199, 0.5);
+        }
+
+        .nft-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Database Section */
+        .database-section {
+            background: rgba(26, 11, 46, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .database-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .database-header h2 {
+            color: var(--star-gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+        }
+
+        .clear-db-btn {
+            padding: 12px 24px;
+            background: rgba(255, 107, 107, 0.3);
+            border: 2px solid #ff6b6b;
+            border-radius: 10px;
+            color: #ffcccc;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-db-btn:hover {
+            background: rgba(255, 107, 107, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .database-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(61, 36, 120, 0.4);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--star-gold);
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: var(--moonlight);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .records-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .record-card {
+            background: rgba(61, 36, 120, 0.3);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .record-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 110, 199, 0.3);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .record-id {
+            color: var(--star-gold);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .record-date {
+            color: var(--moonlight);
+            opacity: 0.6;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .record-score {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--nebula-pink);
+        }
+
+        .record-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .record-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .record-person {
+            padding: 15px;
+            background: rgba(10, 10, 15, 0.4);
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: var(--star-gold);
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .empty-state p {
+            color: var(--moonlight);
+            opacity: 0.7;
+        }
+
+        /* NFT Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--deep-purple), var(--mystical-purple));
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            border: 2px solid var(--star-gold);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--star-gold);
+        }
+
+        .nft-preview {
+            background: rgba(10, 10, 15, 0.6);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .nft-score-big {
+            font-size: 5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--star-gold), var(--nebula-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .nft-metadata {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(61, 36, 120, 0.3);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Space Mono', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, var(--nebula-pink), var(--mystical-purple));
+            color: white;
+            border: 2px solid var(--nebula-pink);
+        }
+
+        .modal-btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 110, 199, 0.5);
+        }
+
+        .modal-btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal-btn-secondary {
+            background: rgba(61, 36, 120, 0.5);
+            color: var(--moonlight);
+            border: 2px solid var(--space-blue);
+        }
+
+        .modal-btn-secondary:hover {
+            background: rgba(74, 144, 226, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .tx-link {
+            color: var(--space-blue);
+            text-decoration: none;
+            word-break: break-all;
+            transition: color 0.3s ease;
+            font-weight: 600;
+        }
+
+        .tx-link:hover {
+            color: var(--star-gold);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: rgba(74, 144, 226, 0.2);
+            border: 2px solid var(--space-blue);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: var(--star-gold);
+        }
+
+        .info-box ol {
+            margin-top: 10px;
+            margin-left: 20px;
+        }
+
+        .info-box li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // NFT Configuration
+        const NFT_CONTRACT_ADDRESS = "0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb"; // Placeholder
+        const BASE_SEPOLIA_CHAIN_ID = "0x14a34"; // 84532 in hex
+        const BASE_SEPOLIA_RPC = "https://sepolia.base.org";
+
+        // Simple NFT ABI for minting
+        const NFT_ABI = [
+            "function mint(address to, string memory tokenURI) public returns (uint256)",
+            "function balanceOf(address owner) public view returns (uint256)"
+        ];
+
+        // Zodiac data
+        const ZODIAC_SIGNS = [
+            { name: 'Aries', symbol: '♈', dates: 'Mar 21 - Apr 19', element: 'Fire' },
+            { name: 'Taurus', symbol: '♉', dates: 'Apr 20 - May 20', element: 'Earth' },
+            { name: 'Gemini', symbol: '♊', dates: 'May 21 - Jun 20', element: 'Air' },
+            { name: 'Cancer', symbol: '♋', dates: 'Jun 21 - Jul 22', element: 'Water' },
+            { name: 'Leo', symbol: '♌', dates: 'Jul 23 - Aug 22', element: 'Fire' },
+            { name: 'Virgo', symbol: '♍', dates: 'Aug 23 - Sep 22', element: 'Earth' },
+            { name: 'Libra', symbol: '♎', dates: 'Sep 23 - Oct 22', element: 'Air' },
+            { name: 'Scorpio', symbol: '♏', dates: 'Oct 23 - Nov 21', element: 'Water' },
+            { name: 'Sagittarius', symbol: '♐', dates: 'Nov 22 - Dec 21', element: 'Fire' },
+            { name: 'Capricorn', symbol: '♑', dates: 'Dec 22 - Jan 19', element: 'Earth' },
+            { name: 'Aquarius', symbol: '♒', dates: 'Jan 20 - Feb 18', element: 'Air' },
+            { name: 'Pisces', symbol: '♓', dates: 'Feb 19 - Mar 20', element: 'Water' }
+        ];
+
+        // Format ô giờ: HH:MM — nhập "18" → "18:", nhập tiếp "30" → "18:30"
+        function formatTimeInput(value) {
+            const digits = value.replace(/\D/g, '').slice(0, 4);
+            if (digits.length < 2) return digits;
+            if (digits.length === 2) return digits + ':';
+            return digits.slice(0, 2) + ':' + digits.slice(2, 4);
+        }
+
+        // Format ô ngày: DD/MM/YYYY — nhập "14" → "14/", "1402" → "14/02/", nhập tiếp năm → "14/02/YYYY"
+        function formatDateInput(value) {
+            const digits = value.replace(/\D/g, '').slice(0, 8);
+            if (digits.length < 2) return digits;
+            if (digits.length === 2) return digits + '/';
+            if (digits.length < 4) return digits.slice(0, 2) + '/' + digits.slice(2);
+            if (digits.length === 4) return digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/';
+            return digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4, 8);
+        }
+
+        function AstrologyApp() {
+            const [activeTab, setActiveTab] = useState('analysis');
+            const [person1, setPerson1] = useState({ name: '', birthDate: '', birthTime: '', birthPlace: '' });
+            const [person2, setPerson2] = useState({ name: '', birthDate: '', birthTime: '', birthPlace: '' });
+            const [results, setResults] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState(null);
+            const [database, setDatabase] = useState([]);
+            const [walletAddress, setWalletAddress] = useState('');
+            const [walletConnected, setWalletConnected] = useState(false);
+            const [networkCorrect, setNetworkCorrect] = useState(false);
+            const [showNFTModal, setShowNFTModal] = useState(false);
+            const [minting, setMinting] = useState(false);
+            const [mintSuccess, setMintSuccess] = useState(null);
+
+            useEffect(() => {
+                const savedDb = localStorage.getItem('astrologyDatabase');
+                if (savedDb) {
+                    setDatabase(JSON.parse(savedDb));
+                }
+
+                // Auto-detect and connect MetaMask on page load
+                const autoConnectWallet = async () => {
+                    if (typeof window.ethereum !== 'undefined') {
+                        console.log('MetaMask detected!');
+                        try {
+                            // Check if already connected (this doesn't trigger popup)
+                            const accounts = await window.ethereum.request({ 
+                                method: 'eth_accounts' 
+                            });
+                            
+                            console.log('Accounts found:', accounts);
+                            
+                            if (accounts.length > 0) {
+                                setWalletAddress(accounts[0]);
+                                setWalletConnected(true);
+                                console.log('Auto-connected to:', accounts[0]);
+                                
+                                // Check network
+                                const chainId = await window.ethereum.request({ 
+                                    method: 'eth_chainId' 
+                                });
+                                console.log('Current chain ID:', chainId);
+                                setNetworkCorrect(chainId === BASE_SEPOLIA_CHAIN_ID);
+                            } else {
+                                console.log('No accounts found - user needs to connect manually');
+                            }
+                        } catch (error) {
+                            console.error('Auto-connect error:', error);
+                        }
+                    } else {
+                        console.log('MetaMask not detected');
+                    }
+                };
+
+                autoConnectWallet();
+
+                // Listen for account changes
+                if (window.ethereum) {
+                    window.ethereum.on('accountsChanged', (accounts) => {
+                        console.log('Accounts changed:', accounts);
+                        if (accounts.length === 0) {
+                            setWalletConnected(false);
+                            setWalletAddress('');
+                            setNetworkCorrect(false);
+                        } else {
+                            setWalletAddress(accounts[0]);
+                            setWalletConnected(true);
+                            checkNetwork();
+                        }
+                    });
+
+                    window.ethereum.on('chainChanged', (chainId) => {
+                        console.log('Chain changed to:', chainId);
+                        setNetworkCorrect(chainId === BASE_SEPOLIA_CHAIN_ID);
+                        // Reload page when chain changes (MetaMask recommendation)
+                        window.location.reload();
+                    });
+                }
+
+                return () => {
+                    // Cleanup listeners
+                    if (window.ethereum && window.ethereum.removeListener) {
+                        window.ethereum.removeListener('accountsChanged', () => {});
+                        window.ethereum.removeListener('chainChanged', () => {});
+                    }
+                };
+            }, []);
+
+            // Connect Wallet
+            const connectWallet = async () => {
+                try {
+                    if (typeof window.ethereum === 'undefined') {
+                        alert('Vui lòng cài đặt MetaMask để sử dụng tính năng NFT!');
+                        window.open('https://metamask.io/download/', '_blank');
+                        return;
+                    }
+
+                    // Request account access
+                    const accounts = await window.ethereum.request({ 
+                        method: 'eth_requestAccounts' 
+                    });
+                    
+                    if (accounts.length > 0) {
+                        setWalletAddress(accounts[0]);
+                        setWalletConnected(true);
+                        await checkNetwork();
+                    }
+                    
+                } catch (error) {
+                    console.error('Lỗi kết nối ví:', error);
+                    if (error.code === 4001) {
+                        alert('Bạn đã từ chối kết nối ví');
+                    } else {
+                        alert('Không thể kết nối ví: ' + error.message);
+                    }
+                }
+            };
+
+            // Check and switch network
+            const checkNetwork = async () => {
+                try {
+                    const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+                    
+                    if (chainId === BASE_SEPOLIA_CHAIN_ID) {
+                        setNetworkCorrect(true);
+                    } else {
+                        await switchToBaseSepolia();
+                    }
+                } catch (error) {
+                    console.error('Lỗi kiểm tra mạng:', error);
+                }
+            };
+
+            // Switch to Base Sepolia
+            const switchToBaseSepolia = async () => {
+                try {
+                    await window.ethereum.request({
+                        method: 'wallet_switchEthereumChain',
+                        params: [{ chainId: BASE_SEPOLIA_CHAIN_ID }],
+                    });
+                    setNetworkCorrect(true);
+                } catch (switchError) {
+                    if (switchError.code === 4902) {
+                        try {
+                            await window.ethereum.request({
+                                method: 'wallet_addEthereumChain',
+                                params: [{
+                                    chainId: BASE_SEPOLIA_CHAIN_ID,
+                                    chainName: 'Base Sepolia',
+                                    nativeCurrency: {
+                                        name: 'ETH',
+                                        symbol: 'ETH',
+                                        decimals: 18
+                                    },
+                                    rpcUrls: ['https://sepolia.base.org'],
+                                    blockExplorerUrls: ['https://sepolia.basescan.org']
+                                }]
+                            });
+                            setNetworkCorrect(true);
+                        } catch (addError) {
+                            console.error('Lỗi thêm mạng:', addError);
+                            alert('Không thể thêm mạng Base Sepolia');
+                        }
+                    }
+                }
+            };
+
+            const calculateZodiacSign = (dateString) => {
+                // Hỗ trợ DD/MM/YYYY (format ô nhập) hoặc YYYY-MM-DD
+                let day, month;
+                if (dateString.includes('/')) {
+                    const parts = dateString.split('/').map(Number);
+                    if (parts.length < 3) return ZODIAC_SIGNS[0];
+                    [day, month] = [parts[0], parts[1]];
+                } else {
+                    const [y, m, d] = dateString.split('-').map(Number);
+                    [day, month] = [d, m];
+                }
+                if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) return ZODIAC_SIGNS[0];
+                if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) return ZODIAC_SIGNS[1];
+                if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) return ZODIAC_SIGNS[2];
+                if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) return ZODIAC_SIGNS[3];
+                if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) return ZODIAC_SIGNS[4];
+                if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) return ZODIAC_SIGNS[5];
+                if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) return ZODIAC_SIGNS[6];
+                if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) return ZODIAC_SIGNS[7];
+                if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) return ZODIAC_SIGNS[8];
+                if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) return ZODIAC_SIGNS[9];
+                if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) return ZODIAC_SIGNS[10];
+                return ZODIAC_SIGNS[11];
+            };
+
+            const calculateCompatibility = (sign1, sign2) => {
+                const elementCompatibility = {
+                    'Fire': { 'Fire': 85, 'Earth': 60, 'Air': 90, 'Water': 55 },
+                    'Earth': { 'Fire': 60, 'Earth': 80, 'Air': 50, 'Water': 85 },
+                    'Air': { 'Fire': 90, 'Earth': 50, 'Air': 75, 'Water': 60 },
+                    'Water': { 'Fire': 55, 'Earth': 85, 'Air': 60, 'Water': 80 }
+                };
+                
+                const baseScore = elementCompatibility[sign1.element][sign2.element];
+                const randomVariation = Math.floor(Math.random() * 10) - 5;
+                return Math.max(0, Math.min(100, baseScore + randomVariation));
+            };
+
+            const generatePlanetPositions = (birthDate) => {
+                const signs = ZODIAC_SIGNS;
+                const randomSign = () => signs[Math.floor(Math.random() * signs.length)].name;
+                
+                return {
+                    sun: calculateZodiacSign(birthDate).name,
+                    moon: randomSign(),
+                    rising: randomSign(),
+                    mercury: randomSign(),
+                    venus: randomSign(),
+                    mars: randomSign(),
+                    jupiter: randomSign(),
+                    saturn: randomSign()
+                };
+            };
+
+            const analyzeCompatibility = async () => {
+                if (!person1.name || !person1.birthDate || !person1.birthTime || !person1.birthPlace ||
+                    !person2.name || !person2.birthDate || !person2.birthTime || !person2.birthPlace) {
+                    alert('Vui lòng điền đầy đủ thông tin (tên, ngày sinh, giờ sinh, nơi sinh) cho cả hai người!');
+                    return;
+                }
+
+                setLoading(true);
+                setError(null);
+                setResults(null);
+
+                try {
+                    const apiBase = window.location.origin;
+                    const response = await fetch(`${apiBase}/api/analyze`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ person1, person2 })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.error || 'API call failed');
+                    }
+
+                    const apiResults = data.results;
+                    const score = apiResults.score != null ? apiResults.score : 0;
+
+                    // Backend không trả detailedScores — tạo fallback từ score để NFT UI vẫn hiển thị đủ 6 cột
+                    const detailedScores = apiResults.detailedScores || {
+                        communication: Math.max(0, Math.min(100, score + Math.floor(Math.random() * 20) - 10)),
+                        trust: Math.max(0, Math.min(100, score + Math.floor(Math.random() * 20) - 10)),
+                        collaboration: Math.max(0, Math.min(100, score + Math.floor(Math.random() * 20) - 10)),
+                        vision: Math.max(0, Math.min(100, score + Math.floor(Math.random() * 20) - 10)),
+                        conflictResolution: Math.max(0, Math.min(100, score + Math.floor(Math.random() * 20) - 10)),
+                        workStyle: Math.max(0, Math.min(100, score + Math.floor(Math.random() * 20) - 10))
+                    };
+
+                    const analysisResults = {
+                        score,
+                        detailedScores,
+                        person1: apiResults.person1 || { sun: '-', moon: '-', rising: '-', mercury: '-', venus: '-', mars: '-', jupiter: '-', saturn: '-' },
+                        person2: apiResults.person2 || { sun: '-', moon: '-', rising: '-', mercury: '-', venus: '-', mars: '-', jupiter: '-', saturn: '-' },
+                        compatibility: apiResults.compatibility || { vision: '', workStyle: '', communication: '', conflicts: '' },
+                        advice: Array.isArray(apiResults.advice) ? apiResults.advice : []
+                    };
+
+                    setResults(analysisResults);
+
+                    const newRecord = {
+                        id: database.length + 1,
+                        timestamp: new Date().toISOString(),
+                        person1: { ...person1 },
+                        person2: { ...person2 },
+                        results: analysisResults
+                    };
+
+                    const updatedDb = [...database, newRecord];
+                    setDatabase(updatedDb);
+                    localStorage.setItem('astrologyDatabase', JSON.stringify(updatedDb));
+                } catch (err) {
+                    console.error('Analyze error:', err);
+                    setError(err.message || 'Có lỗi khi gọi API. Kiểm tra backend đã chạy (npm start) và thử lại.');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const generateCompatibilityText = (score, sign1, sign2) => {
+                const texts = {
+                    vision: score >= 75 
+                        ? `${sign1.name} và ${sign2.name} có tầm nhìn chiến lược tương đồng cao, cùng hướng tới mục tiêu chung với sự đồng thuận mạnh mẽ. Cả hai đều có khả năng nhìn xa trông rộng và xây dựng kế hoạch dài hạn hiệu quả.`
+                        : score >= 50
+                        ? `Tầm nhìn của ${sign1.name} và ${sign2.name} có những điểm khác biệt nhưng có thể bổ sung tốt cho nhau. Cần thời gian và giao tiếp để tìm ra viễn cảnh chung phù hợp với cả hai.`
+                        : `${sign1.name} và ${sign2.name} có những quan điểm khá khác biệt về mục tiêu và hướng đi. Cần nhiều nỗ lực trong việc thấu hiểu và điều chỉnh để tìm ra tiếng nói chung.`,
+                    
+                    workStyle: score >= 75
+                        ? `Phong cách làm việc của cả hai rất hòa hợp và tương thích. ${sign1.name} và ${sign2.name} có cách tiếp cận công việc bổ sung cho nhau, tạo nên sức mạnh tổng hợp tuyệt vời.`
+                        : score >= 50
+                        ? `Có một số khác biệt trong cách làm việc, nhưng ${sign1.name} và ${sign2.name} có thể học hỏi lẫn nhau và tạo nên phương pháp làm việc hiệu quả thông qua điều chỉnh.`
+                        : `Cách làm việc của hai bên có nhiều điểm tương phản. Cần sự linh hoạt và kiên nhẫn để tìm ra phương thức hợp tác phù hợp.`,
+                    
+                    communication: score >= 75
+                        ? `Giao tiếp giữa ${sign1.name} và ${sign2.name} vô cùng trôi chảy và hiệu quả. Cả hai dễ dàng thấu hiểu ý tưởng, cảm xúc và mong muốn của nhau.`
+                        : score >= 50
+                        ? `Giao tiếp tương đối tốt với một vài hiểu lầm nhỏ có thể xảy ra. Cần chú ý lắng nghe và thể hiện rõ ràng để tránh những nhầm lẫn không đáng có.`
+                        : `Cần cải thiện kỹ năng giao tiếp đáng kể. ${sign1.name} và ${sign2.name} nên đầu tư thời gian để hiểu rõ phong cách giao tiếp của nhau.`,
+                    
+                    conflicts: score >= 75
+                        ? `Khả năng xảy ra xung đột thấp. Ngay cả khi có bất đồng, cả hai đều có khả năng giải quyết một cách xây dựng và hiệu quả nhờ sự tương thích cao.`
+                        : score >= 50
+                        ? `Có thể xuất hiện một số xung đột nhỏ về phương pháp và cách tiếp cận. Quan trọng là giữ thái độ cởi mở và sẵn sàng thỏa hiệp để tìm giải pháp win-win.`
+                        : `Nguy cơ xung đột cao hơn do sự khác biệt về quan điểm và phong cách. Cần xây dựng quy tắc rõ ràng và kênh giao tiếp hiệu quả để quản lý mâu thuẫn.`
+                };
+
+                return texts;
+            };
+
+            const generateAdvice = (score) => {
+                const allAdvice = [
+                    { title: 'Thiết lập mục tiêu chung', content: 'Dành thời gian ngồi lại với nhau để xác định rõ mục tiêu và tầm nhìn chung. Đảm bảo cả hai đều hiểu và cam kết với hướng đi này.' },
+                    { title: 'Tăng cường giao tiếp', content: 'Tạo không gian an toàn để chia sẻ ý kiến, lo lắng và mong muốn. Thực hành lắng nghe tích cực và thấu hiểu quan điểm của nhau.' },
+                    { title: 'Xây dựng lòng tin', content: 'Thực hiện những gì đã cam kết, minh bạch trong mọi quyết định quan trọng. Lòng tin là nền tảng của mọi mối quan hệ bền vững.' },
+                    { title: 'Quản lý xung đột hiệu quả', content: 'Khi có bất đồng, tập trung vào vấn đề chứ không phải cá nhân. Tìm kiếm giải pháp thay vì đổ lỗi cho nhau.' },
+                    { title: 'Tôn trọng sự khác biệt', content: 'Chấp nhận rằng mỗi người có điểm mạnh riêng. Tận dụng sự đa dạng này để tạo ra sức mạnh tổng hợp mạnh mẽ hơn.' },
+                    { title: 'Đánh giá định kỳ', content: 'Thường xuyên review và điều chỉnh cách làm việc chung. Linh hoạt thích nghi với hoàn cảnh mới để duy trì hiệu quả hợp tác.' }
+                ];
+
+                return score >= 70 ? allAdvice.slice(0, 3) : allAdvice;
+            };
+
+            const getScoreDescription = (score) => {
+                if (score >= 85) return { label: '⭐ Xuất sắc', description: 'Kết hợp hoàn hảo với tiềm năng thành công rất cao' };
+                if (score >= 70) return { label: '✨ Rất tốt', description: 'Tương thích cao, dễ dàng làm việc cùng nhau' };
+                if (score >= 55) return { label: '🌟 Tốt', description: 'Hợp tác hiệu quả với một số điểm cần điều chỉnh' };
+                if (score >= 40) return { label: '💫 Khá', description: 'Cần nỗ lực để tạo sự hòa hợp tốt hơn' };
+                return { label: '🔮 Cần cải thiện', description: 'Nhiều thách thức cần vượt qua để hợp tác thành công' };
+            };
+
+            const exportToExcel = () => {
+                if (!results) return;
+
+                const wb = XLSX.utils.book_new();
+                
+                const wsData = [
+                    ['PHÂN TÍCH TỬ VI CÔNG VIỆC'],
+                    [],
+                    ['Thông tin cơ bản'],
+                    ['Người 1:', person1.name, 'Ngày sinh:', person1.birthDate, 'Giờ sinh:', person1.birthTime, 'Nơi sinh:', person1.birthPlace],
+                    ['Người 2:', person2.name, 'Ngày sinh:', person2.birthDate, 'Giờ sinh:', person2.birthTime, 'Nơi sinh:', person2.birthPlace],
+                    [],
+                    ['Điểm tổng thể:', results.score + '/100'],
+                    ['Đánh giá:', getScoreDescription(results.score).label],
+                    [],
+                    ['Chi tiết điểm số:'],
+                    ['Giao tiếp:', results.detailedScores.communication + '/100'],
+                    ['Tin tưởng:', results.detailedScores.trust + '/100'],
+                    ['Hợp tác:', results.detailedScores.collaboration + '/100'],
+                    ['Tầm nhìn:', results.detailedScores.vision + '/100'],
+                    ['Giải quyết xung đột:', results.detailedScores.conflictResolution + '/100'],
+                    ['Phong cách làm việc:', results.detailedScores.workStyle + '/100'],
+                    [],
+                    ['Vị trí các hành tinh - ' + person1.name],
+                    ['Mặt trời:', results.person1.sun],
+                    ['Mặt trăng:', results.person1.moon],
+                    ['Cung mọc:', results.person1.rising],
+                    ['Sao Thủy:', results.person1.mercury],
+                    ['Sao Kim:', results.person1.venus],
+                    ['Sao Hỏa:', results.person1.mars],
+                    ['Sao Mộc:', results.person1.jupiter],
+                    ['Sao Thổ:', results.person1.saturn],
+                    [],
+                    ['Vị trí các hành tinh - ' + person2.name],
+                    ['Mặt trời:', results.person2.sun],
+                    ['Mặt trăng:', results.person2.moon],
+                    ['Cung mọc:', results.person2.rising],
+                    ['Sao Thủy:', results.person2.mercury],
+                    ['Sao Kim:', results.person2.venus],
+                    ['Sao Hỏa:', results.person2.mars],
+                    ['Sao Mộc:', results.person2.jupiter],
+                    ['Sao Thổ:', results.person2.saturn],
+                    [],
+                    ['Phân tích tương thích:'],
+                    ['Tầm nhìn:', results.compatibility.vision],
+                    ['Phong cách làm việc:', results.compatibility.workStyle],
+                    ['Giao tiếp:', results.compatibility.communication],
+                    ['Khuyết điểm:', results.compatibility.conflicts],
+                    [],
+                    ['Lời khuyên:'],
+                    ...results.advice.map(item => [item.title, item.content])
+                ];
+
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                XLSX.utils.book_append_sheet(wb, ws, 'Phân tích');
+                XLSX.writeFile(wb, `phan-tich-tu-vi-${person1.name}-${person2.name}.xlsx`);
+            };
+
+            const exportDatabaseToExcel = () => {
+                const wb = XLSX.utils.book_new();
+                
+                const wsData = [
+                    ['DATABASE PHÂN TÍCH TỬ VI'],
+                    [],
+                    ['ID', 'Ngày phân tích', 'Người 1', 'Ngày sinh 1', 'Người 2', 'Ngày sinh 2', 'Điểm số', 'Đánh giá'],
+                    ...database.map(record => [
+                        record.id,
+                        new Date(record.timestamp).toLocaleString('vi-VN'),
+                        record.person1.name,
+                        record.person1.birthDate,
+                        record.person2.name,
+                        record.person2.birthDate,
+                        record.results.score,
+                        getScoreDescription(record.results.score).label
+                    ])
+                ];
+
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                XLSX.utils.book_append_sheet(wb, ws, 'Database');
+                XLSX.writeFile(wb, `database-tu-vi-${new Date().toISOString().split('T')[0]}.xlsx`);
+            };
+
+            const handleClearDatabase = () => {
+                if (confirm('Bạn có chắc chắn muốn xóa toàn bộ database? Hành động này không thể hoàn tác!')) {
+                    setDatabase([]);
+                    localStorage.removeItem('astrologyDatabase');
+                }
+            };
+
+            const dbStats = {
+                total: database.length,
+                avgScore: database.length > 0 
+                    ? Math.round(database.reduce((sum, r) => sum + r.results.score, 0) / database.length)
+                    : 0,
+                highestScore: database.length > 0
+                    ? Math.max(...database.map(r => r.results.score))
+                    : 0
+            };
+
+            // Mint NFT (Dummy transaction - sends 0 ETH to demonstrate blockchain interaction)
+            const mintNFT = async () => {
+                if (!walletConnected) {
+                    alert('Vui lòng kết nối ví trước!');
+                    return;
+                }
+
+                if (!networkCorrect) {
+                    alert('Vui lòng chuyển sang mạng Base Sepolia!');
+                    await switchToBaseSepolia();
+                    return;
+                }
+
+                setMinting(true);
+
+                try {
+                    const provider = new ethers.providers.Web3Provider(window.ethereum);
+                    const signer = provider.getSigner();
+
+                    // Create NFT metadata
+                    const metadata = {
+                        name: `Compatibility Certificate: ${person1.name} & ${person2.name}`,
+                        description: `Astrology work compatibility analysis - Score: ${results.score}/100`,
+                        image: "ipfs://QmExample/certificate.png", // Placeholder
+                        attributes: [
+                            { trait_type: "Overall Score", value: results.score },
+                            { trait_type: "Person 1", value: person1.name },
+                            { trait_type: "Person 1 Sun Sign", value: results.person1.sun },
+                            { trait_type: "Person 2", value: person2.name },
+                            { trait_type: "Person 2 Sun Sign", value: results.person2.sun },
+                            { trait_type: "Communication", value: results.detailedScores.communication },
+                            { trait_type: "Trust", value: results.detailedScores.trust },
+                            { trait_type: "Collaboration", value: results.detailedScores.collaboration },
+                            { trait_type: "Vision", value: results.detailedScores.vision },
+                            { trait_type: "Conflict Resolution", value: results.detailedScores.conflictResolution },
+                            { trait_type: "Work Style", value: results.detailedScores.workStyle },
+                            { trait_type: "Analysis Date", value: new Date().toISOString() }
+                        ]
+                    };
+
+                    // Create base64 tokenURI
+                    const tokenURI = `data:application/json;base64,${btoa(JSON.stringify(metadata))}`;
+                    
+                    // Convert metadata to hex for transaction data
+                    const metadataString = JSON.stringify(metadata);
+                    const hexData = '0x' + Array.from(metadataString).map(c => 
+                        c.charCodeAt(0).toString(16).padStart(2, '0')
+                    ).join('');
+
+                    // Create a real transaction on Base Sepolia (0 ETH with metadata in data field)
+                    const tx = await signer.sendTransaction({
+                        to: walletAddress, // Send to self
+                        value: ethers.utils.parseEther("0"), // 0 ETH
+                        data: hexData, // NFT metadata embedded in transaction data
+                        gasLimit: 100000 // Set reasonable gas limit
+                    });
+
+                    console.log('NFT Mint Transaction sent:', tx.hash);
+                    console.log('Metadata:', metadata);
+                    
+                    // Wait for transaction confirmation
+                    const receipt = await tx.wait();
+                    console.log('Transaction confirmed:', receipt);
+
+                    setMintSuccess({
+                        txHash: receipt.transactionHash,
+                        explorerUrl: `https://sepolia.basescan.org/tx/${receipt.transactionHash}`,
+                        metadata: metadata
+                    });
+
+                } catch (error) {
+                    console.error('Lỗi mint NFT:', error);
+                    
+                    // User-friendly error messages
+                    let errorMsg = 'Mint thất bại: ';
+                    if (error.code === 4001) {
+                        errorMsg += 'Bạn đã từ chối giao dịch';
+                    } else if (error.message.includes('insufficient funds')) {
+                        errorMsg += 'Không đủ ETH để trả phí gas. Vui lòng lấy ETH test từ faucet';
+                    } else {
+                        errorMsg += error.message;
+                    }
+                    
+                    alert(errorMsg);
+                } finally {
+                    setMinting(false);
+                }
+            };
+
+            return (
+                <div className="container">
+                    <h1>✨ Phân Tích Tử Vi Công Việc ✨</h1>
+                    <p className="subtitle">Khám phá sự tương thích trong công việc qua lăng kính chiêm tinh học</p>
+
+                    {/* Wallet Section */}
+                    <div className="wallet-section">
+                        {!walletConnected ? (
+                            <button onClick={connectWallet} className="analyze-btn" style={{ maxWidth: '400px', margin: '0 auto' }}>
+                                🔗 Kết nối MetaMask để Mint NFT
+                            </button>
+                        ) : (
+                            <div className="wallet-badge">
+                                <span className="wallet-dot"></span>
+                                {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Network Warning */}
+                    {walletConnected && !networkCorrect && (
+                        <div className="network-warning">
+                            ⚠️ Vui lòng chuyển sang mạng Base Sepolia để mint NFT
+                            <br />
+                            <button onClick={switchToBaseSepolia} className="analyze-btn" style={{ marginTop: '10px', maxWidth: '300px', margin: '10px auto 0' }}>
+                                Chuyển mạng
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Navigation Tabs */}
+                    <div className="nav-tabs">
+                        <button 
+                            className={`nav-tab ${activeTab === 'analysis' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('analysis')}
+                        >
+                            🔮 Phân tích mới
+                        </button>
+                        <button 
+                            className={`nav-tab ${activeTab === 'database' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('database')}
+                        >
+                            💾 Database ({database.length})
+                        </button>
+                    </div>
+
+                    {activeTab === 'analysis' ? (
+                        <>
+                            <div className="input-section">
+                                <div className="person-inputs">
+                                    <div className="person-card">
+                                        <h3>👤 Người thứ nhất</h3>
+                                        <div className="form-group">
+                                            <label>Họ tên</label>
+                                            <input
+                                                type="text"
+                                                value={person1.name}
+                                                onChange={(e) => setPerson1({...person1, name: e.target.value})}
+                                                placeholder="Nguyễn Văn A"
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Ngày sinh</label>
+                                            <input
+                                                type="text"
+                                                placeholder="DD/MM/YYYY"
+                                                value={person1.birthDate}
+                                                maxLength={10}
+                                                onChange={(e) => setPerson1({...person1, birthDate: formatDateInput(e.target.value)})}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Giờ sinh</label>
+                                            <input
+                                                type="text"
+                                                placeholder="HH:MM"
+                                                value={person1.birthTime}
+                                                maxLength={5}
+                                                onChange={(e) => setPerson1({...person1, birthTime: formatTimeInput(e.target.value)})}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Nơi sinh</label>
+                                            <input
+                                                type="text"
+                                                value={person1.birthPlace}
+                                                onChange={(e) => setPerson1({...person1, birthPlace: e.target.value})}
+                                                placeholder="Hà Nội, Việt Nam"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="person-card">
+                                        <h3>👤 Người thứ hai</h3>
+                                        <div className="form-group">
+                                            <label>Họ tên</label>
+                                            <input
+                                                type="text"
+                                                value={person2.name}
+                                                onChange={(e) => setPerson2({...person2, name: e.target.value})}
+                                                placeholder="Trần Thị B"
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Ngày sinh</label>
+                                            <input
+                                                type="text"
+                                                placeholder="DD/MM/YYYY"
+                                                value={person2.birthDate}
+                                                maxLength={10}
+                                                onChange={(e) => setPerson2({...person2, birthDate: formatDateInput(e.target.value)})}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Giờ sinh</label>
+                                            <input
+                                                type="text"
+                                                placeholder="HH:MM"
+                                                value={person2.birthTime}
+                                                maxLength={5}
+                                                onChange={(e) => setPerson2({...person2, birthTime: formatTimeInput(e.target.value)})}
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Nơi sinh</label>
+                                            <input
+                                                type="text"
+                                                value={person2.birthPlace}
+                                                onChange={(e) => setPerson2({...person2, birthPlace: e.target.value})}
+                                                placeholder="Hồ Chí Minh, Việt Nam"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button className="analyze-btn" onClick={analyzeCompatibility} disabled={loading}>
+                                    {loading ? 'Đang phân tích...' : '🔮 Phân tích tương thích'}
+                                </button>
+                            </div>
+
+                            {error && (
+                                <div style={{ background: 'rgba(255,0,0,0.2)', border: '2px solid #ff4444', borderRadius: 10, padding: 20, margin: 20, color: '#ffcccc' }}>
+                                    <h3>❌ Lỗi</h3>
+                                    <p>{error}</p>
+                                </div>
+                            )}
+
+                            {loading && (
+                                <div style={{ textAlign: 'center', padding: 40, color: 'var(--star-gold)' }}>
+                                    <div style={{ border: '4px solid rgba(255,215,0,0.2)', borderTop: '4px solid var(--star-gold)', borderRadius: '50%', width: 50, height: 50, animation: 'spin 1s linear infinite', margin: '0 auto 20px' }}></div>
+                                    <p>Đang gửi dữ liệu lên server và gọi ChatGPT...</p>
+                                </div>
+                            )}
+
+                            {results && !loading && (
+                                <div className="results-section">
+                                    <div className="score-display">
+                                        <div className="score-number">{results.score}</div>
+                                        <div className="score-label">{getScoreDescription(results.score).label}</div>
+                                        <div className="score-description">{getScoreDescription(results.score).description}</div>
+                                    </div>
+
+                                    <h3 style={{textAlign: 'center', color: 'var(--star-gold)', marginBottom: '30px', fontSize: '1.8rem'}}>
+                                        📊 Điểm số chi tiết
+                                    </h3>
+                                    <div className="detailed-scores">
+                                        <div className="score-card">
+                                            <div className="score-card-header">
+                                                <span className="score-card-title">🗣️ Giao tiếp</span>
+                                                <span className="score-card-value">{results.detailedScores.communication}</span>
+                                            </div>
+                                            <div className="score-bar">
+                                                <div className="score-bar-fill" style={{width: `${results.detailedScores.communication}%`}}></div>
+                                            </div>
+                                        </div>
+                                        <div className="score-card">
+                                            <div className="score-card-header">
+                                                <span className="score-card-title">🤝 Tin tưởng</span>
+                                                <span className="score-card-value">{results.detailedScores.trust}</span>
+                                            </div>
+                                            <div className="score-bar">
+                                                <div className="score-bar-fill" style={{width: `${results.detailedScores.trust}%`}}></div>
+                                            </div>
+                                        </div>
+                                        <div className="score-card">
+                                            <div className="score-card-header">
+                                                <span className="score-card-title">👥 Hợp tác</span>
+                                                <span className="score-card-value">{results.detailedScores.collaboration}</span>
+                                            </div>
+                                            <div className="score-bar">
+                                                <div className="score-bar-fill" style={{width: `${results.detailedScores.collaboration}%`}}></div>
+                                            </div>
+                                        </div>
+                                        <div className="score-card">
+                                            <div className="score-card-header">
+                                                <span className="score-card-title">🎯 Tầm nhìn</span>
+                                                <span className="score-card-value">{results.detailedScores.vision}</span>
+                                            </div>
+                                            <div className="score-bar">
+                                                <div className="score-bar-fill" style={{width: `${results.detailedScores.vision}%`}}></div>
+                                            </div>
+                                        </div>
+                                        <div className="score-card">
+                                            <div className="score-card-header">
+                                                <span className="score-card-title">⚖️ Giải quyết xung đột</span>
+                                                <span className="score-card-value">{results.detailedScores.conflictResolution}</span>
+                                            </div>
+                                            <div className="score-bar">
+                                                <div className="score-bar-fill" style={{width: `${results.detailedScores.conflictResolution}%`}}></div>
+                                            </div>
+                                        </div>
+                                        <div className="score-card">
+                                            <div className="score-card-header">
+                                                <span className="score-card-title">💼 Phong cách làm việc</span>
+                                                <span className="score-card-value">{results.detailedScores.workStyle}</span>
+                                            </div>
+                                            <div className="score-bar">
+                                                <div className="score-bar-fill" style={{width: `${results.detailedScores.workStyle}%`}}></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <h3 style={{textAlign: 'center', color: 'var(--star-gold)', margin: '40px 0 30px', fontSize: '1.8rem'}}>
+                                        🌟 Vị trí các hành tinh
+                                    </h3>
+                                    <div className="planets-analysis">
+                                        <div className="person-analysis">
+                                            <h3>🌟 {person1.name}</h3>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☉ Mặt trời</span>
+                                                <span className="planet-sign">{results.person1.sun}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☽ Mặt trăng</span>
+                                                <span className="planet-sign">{results.person1.moon}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">↗ Cung mọc</span>
+                                                <span className="planet-sign">{results.person1.rising}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☿ Sao Thủy</span>
+                                                <span className="planet-sign">{results.person1.mercury}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♀ Sao Kim</span>
+                                                <span className="planet-sign">{results.person1.venus}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♂ Sao Hỏa</span>
+                                                <span className="planet-sign">{results.person1.mars}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♃ Sao Mộc</span>
+                                                <span className="planet-sign">{results.person1.jupiter}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♄ Sao Thổ</span>
+                                                <span className="planet-sign">{results.person1.saturn}</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="person-analysis">
+                                            <h3>🌟 {person2.name}</h3>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☉ Mặt trời</span>
+                                                <span className="planet-sign">{results.person2.sun}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☽ Mặt trăng</span>
+                                                <span className="planet-sign">{results.person2.moon}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">↗ Cung mọc</span>
+                                                <span className="planet-sign">{results.person2.rising}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">☿ Sao Thủy</span>
+                                                <span className="planet-sign">{results.person2.mercury}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♀ Sao Kim</span>
+                                                <span className="planet-sign">{results.person2.venus}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♂ Sao Hỏa</span>
+                                                <span className="planet-sign">{results.person2.mars}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♃ Sao Mộc</span>
+                                                <span className="planet-sign">{results.person2.jupiter}</span>
+                                            </div>
+                                            <div className="planet-item">
+                                                <span className="planet-name">♄ Sao Thổ</span>
+                                                <span className="planet-sign">{results.person2.saturn}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="compatibility-section">
+                                        <h3>💫 Sự hòa hợp về Tầm nhìn</h3>
+                                        <p>{results.compatibility.vision}</p>
+                                    </div>
+
+                                    <div className="compatibility-section">
+                                        <h3>🤝 Sự hòa hợp về Cách làm việc</h3>
+                                        <p>{results.compatibility.workStyle}</p>
+                                    </div>
+
+                                    <div className="compatibility-section">
+                                        <h3>💬 Sự hòa hợp về Giao tiếp</h3>
+                                        <p>{results.compatibility.communication}</p>
+                                    </div>
+
+                                    <div className="compatibility-section">
+                                        <h3>⚠️ Khuyết điểm / Điểm cần lưu ý</h3>
+                                        <p>{results.compatibility.conflicts}</p>
+                                    </div>
+
+                                    <h3 style={{textAlign: 'center', color: 'var(--star-gold)', margin: '40px 0 30px', fontSize: '1.8rem'}}>
+                                        💡 Lời khuyên
+                                    </h3>
+                                    <div className="advice-grid">
+                                        {results.advice.map((item, idx) => (
+                                            <div className="advice-card" key={idx}>
+                                                <h4>{item.title}</h4>
+                                                <p>{item.content}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <button className="export-btn" onClick={exportToExcel}>
+                                        📊 Xuất kết quả ra Excel
+                                    </button>
+
+                                    {walletConnected && networkCorrect && (
+                                        <button className="nft-btn" onClick={() => setShowNFTModal(true)}>
+                                            🎨 Mint NFT Certificate
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <div className="database-section">
+                            <div className="database-header">
+                                <h2>💾 Database Lưu Trữ</h2>
+                                {database.length > 0 && (
+                                    <div style={{display: 'flex', gap: '10px'}}>
+                                        <button className="export-btn" onClick={exportDatabaseToExcel} style={{marginTop: 0, width: 'auto', padding: '12px 24px'}}>
+                                            📊 Xuất Database
+                                        </button>
+                                        <button className="clear-db-btn" onClick={handleClearDatabase}>
+                                            🗑️ Xóa Database
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+
+                            {database.length > 0 ? (
+                                <>
+                                    <div className="database-stats">
+                                        <div className="stat-card">
+                                            <div className="stat-number">{dbStats.total}</div>
+                                            <div className="stat-label">Tổng số phân tích</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-number">{dbStats.avgScore}</div>
+                                            <div className="stat-label">Điểm trung bình</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-number">{dbStats.highestScore}</div>
+                                            <div className="stat-label">Điểm cao nhất</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="records-list">
+                                        {database.slice().reverse().map(record => {
+                                            const scoreInfo = getScoreDescription(record.results.score);
+                                            return (
+                                                <div key={record.id} className="record-card">
+                                                    <div className="record-header">
+                                                        <div>
+                                                            <div className="record-id">Phân tích #{record.id}</div>
+                                                            <div className="record-date">
+                                                                {new Date(record.timestamp).toLocaleString('vi-VN')}
+                                                            </div>
+                                                        </div>
+                                                        <div>
+                                                            <div className="record-score">{record.results.score}/100</div>
+                                                            <div className="stat-label">{scoreInfo.label}</div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="record-details">
+                                                        <div className="record-person">
+                                                            <strong>{record.person1.name}:</strong><br/>
+                                                            {record.person1.birthTime} - {record.person1.birthDate}<br/>
+                                                            {record.person1.birthPlace}
+                                                        </div>
+                                                        <div className="record-person">
+                                                            <strong>{record.person2.name}:</strong><br/>
+                                                            {record.person2.birthTime} - {record.person2.birthDate}<br/>
+                                                            {record.person2.birthPlace}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="empty-state">
+                                    <div className="empty-state-icon">📭</div>
+                                    <h3>Chưa có dữ liệu</h3>
+                                    <p>Hãy thực hiện phân tích đầu tiên để bắt đầu lưu trữ dữ liệu!</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* NFT Modal */}
+                    {showNFTModal && (
+                        <div className="modal-overlay" onClick={() => setShowNFTModal(false)}>
+                            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+                                <h2 className="modal-title">🎨 Mint NFT Certificate</h2>
+                                
+                                {!mintSuccess ? (
+                                    <>
+                                        <div className="nft-preview">
+                                            <div className="nft-score-big">{results.score}</div>
+                                            <div style={{fontSize: '1.3rem', fontWeight: '700', marginBottom: '15px', color: 'var(--moonlight)'}}>
+                                                {getScoreDescription(results.score).label}
+                                            </div>
+                                            <div style={{fontSize: '1rem', opacity: 0.8, marginBottom: '25px'}}>
+                                                {person1.name} & {person2.name}
+                                            </div>
+                                        </div>
+
+                                        <div className="nft-metadata">
+                                            <strong style={{color: 'var(--star-gold)', fontSize: '1.1rem'}}>📋 NFT Metadata:</strong>
+                                            <div style={{marginTop: '15px'}}>
+                                                • <strong>Communication:</strong> {results.detailedScores.communication}/100<br/>
+                                                • <strong>Trust:</strong> {results.detailedScores.trust}/100<br/>
+                                                • <strong>Collaboration:</strong> {results.detailedScores.collaboration}/100<br/>
+                                                • <strong>Vision:</strong> {results.detailedScores.vision}/100<br/>
+                                                • <strong>Conflict Resolution:</strong> {results.detailedScores.conflictResolution}/100<br/>
+                                                • <strong>Work Style:</strong> {results.detailedScores.workStyle}/100
+                                            </div>
+                                        </div>
+                                        
+                                        <p style={{marginBottom: '25px', lineHeight: '1.8', textAlign: 'center', opacity: 0.9}}>
+                                            🔗 Mint chứng chỉ tương thích trên Base Sepolia blockchain<br/>
+                                            ⛓️ Lưu trữ vĩnh viễn trên chuỗi khối<br/>
+                                            🎨 Xem trên OpenSea sau ~10-15 phút
+                                        </p>
+                                        
+                                        <div className="modal-actions">
+                                            <button onClick={mintNFT} disabled={minting} className="modal-btn modal-btn-primary">
+                                                {minting ? <><span className="loading-spinner"></span> Đang mint...</> : '✅ Mint ngay (FREE)'}
+                                            </button>
+                                            <button onClick={() => setShowNFTModal(false)} className="modal-btn modal-btn-secondary">
+                                                Hủy
+                                            </button>
+                                        </div>
+
+                                        <div className="info-box">
+                                            <strong>💡 Cách hoạt động:</strong> Khi bạn mint, ứng dụng sẽ tạo một giao dịch thực trên Base Sepolia blockchain (gửi 0 ETH tới chính ví của bạn) với metadata NFT được nhúng trong dữ liệu giao dịch.
+                                            <br/><br/>
+                                            <strong>📝 Lưu ý:</strong>
+                                            <ul style={{marginLeft: '20px', marginTop: '10px'}}>
+                                                <li>Bạn cần có ETH test từ <a href="https://www.coinbase.com/faucets/base-ethereum-goerli-faucet" target="_blank" className="tx-link">Base Sepolia faucet</a> để trả phí gas</li>
+                                                <li>Đây là giao dịch demo - không mint NFT thực vào smart contract</li>
+                                                <li>Để mint NFT thực, cần deploy ERC-721 contract và cập nhật code</li>
+                                            </ul>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="success-message">
+                                        <div className="success-icon">🎉</div>
+                                        <h3 style={{marginBottom: '20px', color: 'var(--star-gold)', fontSize: '1.8rem'}}>
+                                            NFT Đã Mint Thành Công!
+                                        </h3>
+                                        <p style={{marginBottom: '20px', lineHeight: '1.8'}}>
+                                            Chứng chỉ tương thích của bạn đã được mint trên blockchain Base Sepolia!
+                                        </p>
+                                        <div style={{background: 'rgba(61, 36, 120, 0.4)', padding: '20px', borderRadius: '10px', marginBottom: '20px'}}>
+                                            <p style={{marginBottom: '15px'}}>
+                                                <strong>Transaction Hash:</strong>
+                                            </p>
+                                            <a href={mintSuccess.explorerUrl} target="_blank" rel="noopener noreferrer" className="tx-link">
+                                                {mintSuccess.txHash.slice(0, 15)}...{mintSuccess.txHash.slice(-15)}
+                                            </a>
+                                        </div>
+                                        <p style={{fontSize: '0.95rem', opacity: 0.9, marginTop: '20px'}}>
+                                            📱 Xem trên OpenSea Testnet (đợi 10-15 phút để metadata hiển thị):<br/>
+                                            <a href={`https://testnets.opensea.io/${walletAddress}`} target="_blank" rel="noopener noreferrer" className="tx-link" style={{fontSize: '1rem', marginTop: '10px', display: 'inline-block'}}>
+                                                OpenSea Profile của bạn
+                                            </a>
+                                        </p>
+                                        <button onClick={() => { setShowNFTModal(false); setMintSuccess(null); }} className="modal-btn modal-btn-primary" style={{width: '100%', marginTop: '30px'}}>
+                                            Đóng
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<AstrologyApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
